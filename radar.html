@@ -1,0 +1,51 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Radar IR + Viento (tiles)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <style>
+    html,body,#map { height:100%; margin:0; padding:0; }
+    .legend { position:absolute; right:8px; top:8px; background:#fff8; padding:8px; border-radius:6px; font-size:14px;}
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div class="legend">Radar infrarrojo + Viento (tiles)</div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map').setView([18.5, -69.9], 6); // República Dominicana aprox
+
+    // Base map
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    // Infrared satellite (ejemplo: usar GIBS/NOAA o un proveedor — aquí se muestra cómo añadir un overlay de ejemplo)
+    // Nota: sustituye la URL por la de tu proveedor preferido si la tienes.
+    const irLayer = L.tileLayer('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/2025-09-27/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg', {
+      tileSize: 256, opacity: 0.6, attribution: 'NASA GIBS / NOAA'
+    }).addTo(map);
+
+    // Wind tiles de OpenWeatherMap (requiere API key)
+   const OWM_KEY = '0f8b41aaff55557ca0749c2996270010';
+    const windTiles = L.tileLayer(`https://tile.openweathermap.org/map/wind_new/{z}/{x}/{y}.png?appid=${OWM_KEY}`, {
+      opacity: 0.8, tileSize: 256, attribution: 'OpenWeatherMap'
+    }).addTo(map);
+
+    // Control de capas
+    L.control.layers({
+      'OpenStreetMap': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png')
+    }, {
+      'Infrared (GIBS)': irLayer,
+      'Wind (OWM tiles)': windTiles
+    }).addTo(map);
+
+    // Nota: puedes forzar refresh periódica para simular animación (cada N segundos recarga tiles):
+    setInterval(()=>{ windTiles.redraw(); irLayer.redraw(); }, 15_000); // recarga cada 60s
+  </script>
+</body>
+</html>
